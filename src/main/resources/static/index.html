@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <title>Sistema Automotivo</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: auto;
+            padding: 28px 18px;
+        }
+
+        h1 {
+            margin: 0 0 6px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .subtitle {
+            color: #667085;
+            margin: 0 0 24px;
+        }
+
+        .cadastros {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 2px 12px #00000012;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin: 12px 0 6px;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d0d5dd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #111827;
+            color: #fff;
+            border: 0;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button.secondary {
+            background: #667085;
+        }
+
+        button.danger {
+            background: #b42318;
+            width: auto;
+            margin: 0;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .filters button {
+            margin: 0;
+        }
+
+        .table-wrap {
+            overflow: auto;
+            margin-top: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 11px 8px;
+            border-bottom: 1px solid #eaecf0;
+            font-size: 13px;
+        }
+
+        th {
+            font-size: 12px;
+            color: #667085;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .actions button {
+            width: auto;
+            margin: 0;
+            padding: 7px 9px;
+        }
+
+        .status {
+            font-weight: 700;
+        }
+
+        .ok {
+            color: #067647;
+        }
+
+        .sold {
+            color: #b42318;
+        }
+
+        .msg {
+            margin-top: 12px;
+            font-size: 13px;
+            min-height: 18px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #667085;
+            padding: 30px;
+        }
+
+        @media(max-width: 900px) {
+            .cadastros,
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Sistema Automotivo</h1>
+        <p class="subtitle">Gestão de estoque de veículos — CRUD acadêmico</p>
+
+        <!-- CADASTRO DE MARCA E MODELO -->
+        <div class="cadastros">
+
+            <section class="card">
+                <h2>Cadastrar marca</h2>
+
+                <label>Nome da marca</label>
+                <input id="nomeMarca" placeholder="Ex.: Toyota">
+
+                <button onclick="salvarMarca()">Cadastrar marca</button>
+                <div id="msgMarca" class="msg"></div>
+            </section>
+
+            <section class="card">
+                <h2>Cadastrar modelo</h2>
+
+                <label>Marca</label>
+                <select id="marcaModelo"></select>
+
+                <label>Nome do modelo</label>
+                <input id="nomeModelo" placeholder="Ex.: Corolla">
+
+                <button onclick="salvarModelo()">Cadastrar modelo</button>
+                <div id="msgModelo" class="msg"></div>
+            </section>
+
+        </div>
+
+        <!-- VEÍCULOS E ESTOQUE -->
+        <div class="grid">
+
+            <section class="card">
+                <h2 id="formTitle">Cadastrar veículo</h2>
+
+                <label>Marca</label>
+                <select id="marca" onchange="carregarModelos()"></select>
+
+                <label>Modelo</label>
+                <select id="modelo"></select>
+
+                <label>Ano</label>
+                <input id="ano" type="number" min="1900" max="2100" placeholder="2024">
+
+                <label>Cor</label>
+                <input id="cor" placeholder="Preto">
+
+                <label>Preço</label>
+                <input id="preco" type="number" step="0.01" min="0" placeholder="89990">
+
+                <label>Quilometragem</label>
+                <input id="km" type="number" min="0" placeholder="15000">
+
+                <label>Status</label>
+                <select id="status">
+                    <option value="DISPONIVEL">Disponível</option>
+                    <option value="RESERVADO">Reservado</option>
+                    <option value="VENDIDO">Vendido</option>
+                </select>
+
+                <button onclick="salvar()">Salvar veículo</button>
+                <button class="secondary" onclick="limparForm()">Limpar</button>
+
+                <div id="msg" class="msg"></div>
+            </section>
+
+            <section class="card">
+                <h2>Estoque de veículos</h2>
+
+                <div class="filters">
+
+                    <select id="fMarca" onchange="carregarFiltroModelos()">
+                        <option value="">Todas as marcas</option>
+                    </select>
+
+                    <select id="fModelo">
+                        <option value="">Todos os modelos</option>
+                    </select>
+
+                    <input id="fPreco" type="number" placeholder="Preço máx.">
+                    <input id="fAno" type="number" placeholder="Ano">
+
+                    <select id="fStatus">
+                        <option value="">Todos os status</option>
+                        <option value="DISPONIVEL">Disponível</option>
+                        <option value="RESERVADO">Reservado</option>
+                        <option value="VENDIDO">Vendido</option>
+                    </select>
+
+                </div>
+
+                <div class="actions" style="margin-top: 12px">
+                    <button onclick="filtrar()">Filtrar</button>
+                    <button class="secondary" onclick="limparFiltros()">Limpar filtros</button>
+                </div>
+
+                <div class="table-wrap">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Veículo</th>
+                                <th>Ano</th>
+                                <th>Cor</th>
+                                <th>Preço</th>
+                                <th>KM</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tabela"></tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        let editando = null;
+
+        const $ = id => document.getElementById(id);
+
+        const money = valor =>
+            Number(valor).toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+
+
+        async function api(url, opt = {}) {
+
+            const response = await fetch(url, {
+                headers: { 'Content-Type': 'application/json' },
+                ...opt
+            });
+
+            if (!response.ok) {
+                let erro = { erro: 'Erro na operação' };
+
+                try {
+                    erro = await response.json();
+                } catch { }
+
+                throw Error(
+                    erro.erro ||
+                    erro.message ||
+                    'Erro na operação'
+                );
+            }
+
+            return response.status === 204
+                ? null
+                : response.json();
+        }
+
+
+        // =========================
+        // MARCAS
+        // =========================
+
+        async function carregarMarcas() {
+
+            const marcas = await api('/api/marcas');
+
+            const options = marcas.length
+                ? marcas.map(m =>
+                    `<option value="${m.id}">${m.nome}</option>`
+                ).join('')
+                : '<option value="">Nenhuma marca cadastrada</option>';
+
+            $('marca').innerHTML = options;
+            $('marcaModelo').innerHTML = options;
+
+            $('fMarca').innerHTML =
+                '<option value="">Todas as marcas</option>' +
+                marcas.map(m =>
+                    `<option value="${m.id}">${m.nome}</option>`
+                ).join('');
+
+            await carregarModelos();
+        }
+
+
+        async function salvarMarca() {
+
+            try {
+
+                const nome = $('nomeMarca').value.trim();
+
+                if (!nome) {
+                    throw Error('Informe o nome da marca.');
+                }
+
+                await api('/api/marcas', {
+                    method: 'POST',
+                    body: JSON.stringify({ nome })
+                });
+
+                $('nomeMarca').value = '';
+
+                showMensagem(
+                    'msgMarca',
+                    'Marca cadastrada com sucesso.'
+                );
+
+                await carregarMarcas();
+
+            } catch (erro) {
+
+                showMensagem(
+                    'msgMarca',
+                    erro.message,
+                    true
+                );
+            }
+        }
+
+
+        // =========================
+        // MODELOS
+        // =========================
+
+        async function carregarModelos() {
+
+            const marcaId = $('marca').value;
+
+            if (!marcaId) {
+                $('modelo').innerHTML =
+                    '<option value="">Cadastre uma marca e um modelo</option>';
+                return;
+            }
+
+            const modelos = await api(
+                '/api/modelos?marcaId=' + marcaId
+            );
+
+            $('modelo').innerHTML = modelos.length
+                ? modelos.map(m =>
+                    `<option value="${m.id}">${m.nome}</option>`
+                ).join('')
+                : '<option value="">Cadastre um modelo</option>';
+        }
+
+
+        async function salvarModelo() {
+
+            try {
+
+                const nome = $('nomeModelo').value.trim();
+                const marcaId = Number($('marcaModelo').value);
+
+                if (!nome) {
+                    throw Error('Informe o nome do modelo.');
+                }
+
+                if (!marcaId) {
+                    throw Error('Selecione uma marca.');
+                }
+
+                await api('/api/modelos', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        nome,
+                        marcaId
+                    })
+                });
+
+                $('nomeModelo').value = '';
+
+                showMensagem(
+                    'msgModelo',
+                    'Modelo cadastrado com sucesso.'
+                );
+
+                await carregarMarcas();
+
+            } catch (erro) {
+
+                showMensagem(
+                    'msgModelo',
+                    erro.message,
+                    true
+                );
+            }
+        }
+
+
+        async function carregarFiltroModelos() {
+
+            const marcaId = $('fMarca').value;
+
+            const modelos = await api(
+                '/api/modelos' +
+                (marcaId ? '?marcaId=' + marcaId : '')
+            );
+
+            $('fModelo').innerHTML =
+                '<option value="">Todos os modelos</option>' +
+                modelos.map(m =>
+                    `<option value="${m.id}">${m.nome}</option>`
+                ).join('');
+        }
+
+
+        // =========================
+        // VEÍCULOS
+        // =========================
+
+        async function carregarVeiculos() {
+
+            const veiculos = await api('/api/veiculos');
+
+            render(veiculos);
+        }
+
+
+        function render(veiculos) {
+
+            $('tabela').innerHTML = veiculos.length
+
+                ? veiculos.map(v => `
+
+                    <tr>
+
+                        <td>
+                            <b>
+                                ${v.modelo.marca.nome}
+                                ${v.modelo.nome}
+                            </b>
+                        </td>
+
+                        <td>${v.ano}</td>
+                        <td>${v.cor}</td>
+                        <td>${money(v.preco)}</td>
+
+                        <td>
+                            ${Number(v.quilometragem)
+                                .toLocaleString('pt-BR')}
+                        </td>
+
+                        <td class="status ${
+                            v.status === 'DISPONIVEL'
+                                ? 'ok'
+                                : v.status === 'VENDIDO'
+                                    ? 'sold'
+                                    : ''
+                        }">
+
+                            ${formatarStatus(v.status)}
+
+                        </td>
+
+                        <td>
+
+                            <div class="actions">
+
+                                <button onclick='editar(${JSON.stringify(v)})'>
+                                    Editar
+                                </button>
+
+                                <button
+                                    class="danger"
+                                    onclick="excluir(${v.id})">
+
+                                    Excluir
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                `).join('')
+
+                : `
+                    <tr>
+                        <td colspan="7" class="empty">
+                            Nenhum veículo encontrado.
+                        </td>
+                    </tr>
+                `;
+        }
+
+
+        function formatarStatus(status) {
+
+            const nomes = {
+                DISPONIVEL: 'Disponível',
+                RESERVADO: 'Reservado',
+                VENDIDO: 'Vendido'
+            };
+
+            return nomes[status] || status;
+        }
+
+
+        async function filtrar() {
+
+            try {
+
+                const parametros = new URLSearchParams();
+
+                if ($('fMarca').value)
+                    parametros.set('marcaId', $('fMarca').value);
+
+                if ($('fModelo').value)
+                    parametros.set('modeloId', $('fModelo').value);
+
+                if ($('fPreco').value)
+                    parametros.set('precoMax', $('fPreco').value);
+
+                if ($('fAno').value)
+                    parametros.set('ano', $('fAno').value);
+
+                if ($('fStatus').value)
+                    parametros.set('status', $('fStatus').value);
+
+                const veiculos = await api(
+                    '/api/veiculos/filtro?' + parametros
+                );
+
+                render(veiculos);
+
+            } catch (erro) {
+
+                show(erro.message, true);
+            }
+        }
+
+
+        function limparFiltros() {
+
+            $('fMarca').value = '';
+            $('fModelo').innerHTML =
+                '<option value="">Todos os modelos</option>';
+
+            $('fPreco').value = '';
+            $('fAno').value = '';
+            $('fStatus').value = '';
+
+            carregarVeiculos();
+        }
+
+
+        function editar(v) {
+
+            editando = v.id;
+
+            $('formTitle').textContent =
+                'Editar veículo #' + v.id;
+
+            $('marca').value = v.modelo.marca.id;
+
+            carregarModelos().then(() => {
+                $('modelo').value = v.modelo.id;
+            });
+
+            $('ano').value = v.ano;
+            $('cor').value = v.cor;
+            $('preco').value = v.preco;
+            $('km').value = v.quilometragem;
+            $('status').value = v.status;
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+
+        async function salvar() {
+
+            try {
+
+                const modeloId = Number($('modelo').value);
+
+                if (!modeloId) {
+                    throw Error(
+                        'Cadastre e selecione um modelo antes de salvar o veículo.'
+                    );
+                }
+
+                const body = {
+                    modeloId,
+                    ano: Number($('ano').value),
+                    cor: $('cor').value,
+                    preco: Number($('preco').value),
+                    quilometragem: Number($('km').value),
+                    status: $('status').value
+                };
+
+                await api(
+                    editando
+                        ? '/api/veiculos/' + editando
+                        : '/api/veiculos',
+                    {
+                        method: editando ? 'PUT' : 'POST',
+                        body: JSON.stringify(body)
+                    }
+                );
+
+                show('Veículo salvo com sucesso.');
+
+                limparForm();
+
+                await carregarVeiculos();
+
+            } catch (erro) {
+
+                show(erro.message, true);
+            }
+        }
+
+
+        async function excluir(id) {
+
+            if (!confirm(
+                'Excluir este veículo do estoque?'
+            )) return;
+
+            try {
+
+                await api('/api/veiculos/' + id, {
+                    method: 'DELETE'
+                });
+
+                await carregarVeiculos();
+
+            } catch (erro) {
+
+                alert(erro.message);
+            }
+        }
+
+
+        function limparForm() {
+
+            $('formTitle').textContent =
+                'Cadastrar veículo';
+
+            editando = null;
+
+            $('ano').value = '';
+            $('cor').value = '';
+            $('preco').value = '';
+            $('km').value = '';
+            $('status').value = 'DISPONIVEL';
+        }
+
+
+        function show(texto, error = false) {
+
+            showMensagem('msg', texto, error);
+        }
+
+
+        function showMensagem(id, texto, error = false) {
+
+            $(id).textContent = texto;
+
+            $(id).style.color =
+                error ? '#b42318' : '#067647';
+        }
+
+
+        async function init() {
+
+            try {
+
+                await carregarMarcas();
+                await carregarVeiculos();
+
+            } catch (erro) {
+
+                show(
+                    'Não foi possível conectar ao backend. Confira o MySQL e a aplicação.',
+                    true
+                );
+            }
+        }
+
+
+        init();
+
+    </script>
+
+</body>
+</html>
