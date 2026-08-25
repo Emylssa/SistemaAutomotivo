@@ -83,20 +83,22 @@ Um Veículo está associado a um Modelo.
 Pré-requisitos
 
 Antes de começar, é necessário ter instalado:
-
 Java 21
 Maven
 Docker e Docker Compose
+
 1. Clone o repositório
-git clone <URL_DO_SEU_REPOSITORIO>
+git clone <(https://github.com/Emylssa/SistemaAutomotivo.git)>
 2. Acesse a pasta do projeto
 cd SistemaAutomotivo
+
 3. Inicie o banco de dados com Docker
 docker compose up -d
+
 4. Execute a aplicação
 mvn spring-boot:run
-5. Acesse a aplicação
 
+5. Acesse a aplicação
 Abra o navegador e acesse:
 
 http://localhost:8080
@@ -121,6 +123,7 @@ GET	/api/marcas/{id}	Busca uma marca por ID
 POST	/api/marcas	Cadastra uma marca
 PUT	/api/marcas/{id}	Atualiza uma marca
 DELETE	/api/marcas/{id}	Remove uma marca
+
 Modelos
 Método	Endpoint	Descrição
 GET	/api/modelos	Lista todos os modelos
@@ -129,6 +132,7 @@ GET	/api/modelos/{id}	Busca um modelo por ID
 POST	/api/modelos	Cadastra um modelo
 PUT	/api/modelos/{id}	Atualiza um modelo
 DELETE	/api/modelos/{id}	Remove um modelo
+
 Veículos
 Método	Endpoint	Descrição
 GET	/api/veiculos	Lista todos os veículos
@@ -137,6 +141,7 @@ GET	/api/veiculos/filtro	Filtra veículos
 POST	/api/veiculos	Cadastra um veículo
 PUT	/api/veiculos/{id}	Atualiza um veículo
 DELETE	/api/veiculos/{id}	Remove um veículo
+
 Exemplo de filtro
 /api/veiculos/filtro?marcaId=1&modeloId=1&precoMax=100000&ano=2024&status=DISPONIVEL
 📦 Exemplo de requisição para cadastrar um veículo
@@ -153,5 +158,4 @@ Exemplo de filtro
 O sistema possui uma interface web integrada à API REST, permitindo o gerenciamento completo do estoque de veículos, marcas e modelos.
 
 🎓 Projeto acadêmico
-
 Projeto desenvolvido para fins acadêmicos com o objetivo de aplicar conceitos de desenvolvimento back-end com Java e Spring Boot, APIs REST, CRUD, persistência de dados com JPA/Hibernate, banco de dados relacional e integração com uma interface web.
